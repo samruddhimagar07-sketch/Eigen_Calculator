@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eigenvalue and Eigenvector Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            max-width: 100%;
+            margin: 0;
+            background: white;
+        }
+
+        .left-panel {
+            width: 350px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            overflow-y: auto;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .left-panel h2 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid rgba(255,255,255,0.3);
+            padding-bottom: 10px;
+        }
+
+        .left-panel h3 {
+            font-size: 1.3em;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            color: #ffd700;
+        }
+
+        .left-panel p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .left-panel ul {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+
+        .left-panel ul li {
+            margin: 10px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .left-panel ul li:before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #ffd700;
+        }
+
+        .developers-section {
+            margin-top: 30px;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .developer-card {
+            background: rgba(255,255,255,0.15);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 12px 0;
+            border-left: 4px solid #ffd700;
+        }
+
+        .developer-card h4 {
+            margin: 0 0 5px 0;
+            font-size: 1.1em;
+            color: #ffd700;
+        }
+
+        .developer-card .prn {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin: 3px 0;
+        }
+
+        .developer-card .role {
+            font-size: 0.95em;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 30px 40px;
+        }
+
+        .size-selector {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .size-selector h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .size-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .size-btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: white;
+            color: #667eea;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .size-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            background: #667eea;
+            color: white;
+        }
+
+        .size-btn.active {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .matrix-section {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .matrix-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .matrix-grid {
+            display: grid;
+            gap: 10px;
+            max-width: 400px;
+            margin: 0 auto;
+            justify-items: center;
+        }
+
+        .matrix-input {
+            width: 80px;
+            height: 80px;
+            font-size: 1.2em;
+            text-align: center;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .matrix-input:focus {
+            outline: none;
+            border-color: #f5576c;
+            box-shadow: 0 0 15px rgba(245, 87, 108, 0.5);
+            transform: scale(1.05);
+        }
+
+        .answer-section {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .answer-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #f5576c;
+            box-shadow: 0 0 15px rgba(245, 87, 108, 0.5);
+        }
+
+        .input-hint {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 15px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-correct {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+        }
+
+        .result-incorrect {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa07a 100%);
+            color: white;
+        }
+
+        .result-header {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .mistakes-list {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .mistake-item {
+            padding: 10px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 8px;
+            font-size: 1.1em;
+        }
+
+        .hints-section {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            color: white;
+        }
+
+        .hint-card {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .hint-card h4 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .steps-section {
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .step-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+        }
+
+        .step-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .step-content {
+            color: #333;
+            line-height: 1.6;
+            margin: 10px 0;
+        }
+
+        .step-detail {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            color: #333;
+        }
+
+        .error-message {
+            background: #ff6b6b;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.2em;
+        }
+
+        .true-answer-section {
+            background: rgba(255,255,255,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .true-answer-section h4 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .left-panel {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .matrix-input {
+                width: 60px;
+                height: 60px;
+                font-size: 1em;
+            }
+
+            .size-btn {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Information Panel -->
+        <div class="left-panel">
+            <h2>Project Information</h2>
+            
+            <h3>About This Project</h3>
+            <p>
+                The Eigenvalue and Eigenvector Calculator is an interactive educational tool designed to help students learn and practice linear algebra concepts. This web application provides instant feedback on your calculations with detailed step-by-step explanations.
+            </p>
+
+            <h3>Understanding the Concept</h3>
+            <p>
+                <strong>Eigenvalues (λ)</strong> are special scalars associated with a linear transformation. <strong>Eigenvectors (v)</strong> are non-zero vectors that only change by a scalar factor when that linear transformation is applied.
+            </p>
+            <p>
+                The fundamental equation: <strong>A·v = λ·v</strong><br>
+                Where A is the matrix, v is the eigenvector, and λ is the eigenvalue.
+            </p>
+
+            <h3>How It Works</h3>
+            <ul>
+                <li>Select your desired matrix size (2×2, 3×3, or 4×4)</li>
+                <li>Enter the matrix elements</li>
+                <li>Calculate and enter eigenvalues</li>
+                <li>Calculate and enter corresponding eigenvectors</li>
+                <li>Submit for instant verification</li>
+                <li>Receive detailed feedback and hints</li>
+            </ul>
+
+            <h3>How to Execute</h3>
+            <ul>
+                <li>Find eigenvalues by solving det(A - λI) = 0</li>
+                <li>For each eigenvalue, solve (A - λI)v = 0</li>
+                <li>Enter your results in the form</li>
+                <li>Click "Check My Answer!"</li>
+                <li>Learn from the feedback and solutions</li>
+            </ul>
+
+            <div class="developers-section">
+                <h3>Development Team</h3>
+                
+                <div class="developer-card">
+                    <h4>Aarya Suryavanshi</h4>
+                    <div class="prn">PRN: 125B1F235</div>
+                    <div class="role">Backend Development and UI Design</div>
+                </div>
+
+                <div class="developer-card">
+                    <h4>Samruddhi Magar</h4>
+                    <div class="prn">PRN: 125B1F242</div>
+                    <div class="role">Frontend Development and GitHub Management</div>
+                </div>
+
+                <div class="developer-card">
+                    <h4>Shreya Irale</h4>
+                    <div class="prn">PRN: 125B1F214</div>
+                    <div class="role">Frontend Development and Documentation</div>
+                </div>
+
+                <div class="developer-card">
+                    <h4>Anjali Borse</h4>
+                    <div class="prn">PRN: 125B1F236</div>
+                    <div class="role">Backend Development and Presentation</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Eigenvalue and Eigenvector Calculator</h1>
+                <p>Test your linear algebra skills with instant feedback and step-by-step solutions!</p>
+            </div>
+
+            <div class="content">
+            {% if error %}
+                <div class="error-message">
+                     {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST" id="calculatorForm">
+                {% csrf_token %}
+                
+                <div class="size-selector">
+                    <h2>Select Matrix Size</h2>
+                    <div class="size-buttons">
+                        <button type="button" class="size-btn {% if size == 2 %}active{% endif %}" onclick="setSize(2)">2×2</button>
+                        <button type="button" class="size-btn {% if size == 3 %}active{% endif %}" onclick="setSize(3)">3×3</button>
+                        <button type="button" class="size-btn {% if size == 4 %}active{% endif %}" onclick="setSize(4)">4×4</button>
+                    </div>
+                    <input type="hidden" name="size" id="matrixSize" value="{{ size|default:2 }}">
+                </div>
+
+                <div class="matrix-section">
+                    <h3>Enter Your Matrix</h3>
+                    <div class="matrix-grid" id="matrixGrid">
+                        <!-- Matrix inputs will be generated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="answer-section">
+                    <h3>Enter Your Answers</h3>
+                    
+                    <div class="input-group">
+                        <label for="eigenvalues">Eigenvalues (comma-separated):</label>
+                        <input type="text" name="eigenvalues" id="eigenvalues" 
+                               placeholder="e.g., 2, 3 or 1.5, -2.5" 
+                               value="{% if result %}{{ result.user_eigenvalues|join:', ' }}{% endif %}">
+                        <div class="input-hint">Enter all eigenvalues separated by commas</div>
+                    </div>
+
+                    <div id="eigenvectorInputs">
+                        <!-- Eigenvector inputs will be generated by JavaScript -->
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Check My Answer!</button>
+            </form>
+
+            {% if result %}
+                <div class="result-section {% if result.correct %}result-correct{% else %}result-incorrect{% endif %}">
+                    <div class="result-header">
+                        {% if result.correct %}
+                            CORRECT! Excellent Work!
+                        {% else %}
+                            Not Quite Right - Let's Learn!
+                        {% endif %}
+                    </div>
+
+                    {% if result.mistakes %}
+                        <div class="mistakes-list">
+                            <h3>Feedback:</h3>
+                            {% for mistake in result.mistakes %}
+                                <div class="mistake-item">{{ mistake }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if not result.correct and result.hints %}
+                        <div class="hints-section">
+                            <h3>Hints to Help You:</h3>
+                            {% for hint in result.hints %}
+                                <div class="hint-card">
+                                    <h4>{{ hint.title }}</h4>
+                                    <p>{{ hint.content }}</p>
+                                    <p><strong>Tip:</strong> {{ hint.tip }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="steps-section">
+                        <h3>Step-by-Step Solution:</h3>
+                        {% for step in result.steps %}
+                            <div class="step-card">
+                                <h4>{{ step.title }}</h4>
+                                <div class="step-content">{{ step.content }}</div>
+                                <div class="step-detail">{{ step.detail }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if not result.correct %}
+                        <div class="true-answer-section">
+                            <h4>Correct Answers:</h4>
+                            <p><strong>Eigenvalues:</strong> {{ result.true_eigenvalues|join:", " }}</p>
+                            {% if result.true_eigenvectors %}
+                                <p><strong>Eigenvectors:</strong></p>
+                                {% for ev_data in result.true_eigenvectors %}
+                                    <p>For λ = {{ ev_data.eigenvalue }}: {{ ev_data.vectors }}</p>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSize = {{ size|default:2 }};
+
+        function setSize(size) {
+            currentSize = size;
+            document.getElementById('matrixSize').value = size;
+            
+            // Update active button
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Regenerate matrix and eigenvector inputs
+            generateMatrixInputs();
+            generateEigenvectorInputs();
+        }
+
+        function generateMatrixInputs() {
+            const grid = document.getElementById('matrixGrid');
+            grid.innerHTML = '';
+            grid.style.gridTemplateColumns = `repeat(${currentSize}, 1fr)`;
+            
+            for (let i = 0; i < currentSize; i++) {
+                for (let j = 0; j < currentSize; j++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.step = 'any';
+                    input.name = `matrix_${i}_${j}`;
+                    input.className = 'matrix-input';
+                    input.placeholder = `a${i+1}${j+1}`;
+                    input.value = 0;
+                    {% if result and result.matrix %}
+                        if ({{ result.size }} === currentSize && {{ result.matrix|safe }}[i] && {{ result.matrix|safe }}[i][j] !== undefined) {
+                            input.value = {{ result.matrix|safe }}[i][j];
+                        }
+                    {% endif %}
+                    grid.appendChild(input);
+                }
+            }
+        }
+
+        function generateEigenvectorInputs() {
+            const container = document.getElementById('eigenvectorInputs');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < currentSize; i++) {
+                const div = document.createElement('div');
+                div.className = 'input-group';
+                
+                const label = document.createElement('label');
+                label.textContent = `Eigenvector ${i + 1} (comma-separated components):`;
+                
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = `eigenvector_${i}`;
+                input.placeholder = `e.g., 1, 0${', 0'.repeat(currentSize - 2)}`;
+                {% if result and result.user_eigenvectors %}
+                    if ({{ result.size }} === currentSize && {{ result.user_eigenvectors|safe }}[i]) {
+                        input.value = {{ result.user_eigenvectors|safe }}[i].join(', ');
+                    }
+                {% endif %}
+                
+                const hint = document.createElement('div');
+                hint.className = 'input-hint';
+                hint.textContent = `Enter ${currentSize} components for eigenvector ${i + 1}`;
+                
+                div.appendChild(label);
+                div.appendChild(input);
+                div.appendChild(hint);
+                container.appendChild(div);
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            generateMatrixInputs();
+            generateEigenvectorInputs();
+        });
+    </script>
+</body>
+</html>

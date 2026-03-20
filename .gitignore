@@ -1,0 +1,8 @@
+venv/
+.venv/
+__pycache__/
+db.slite3
+*.pyc
+.env
+
+
